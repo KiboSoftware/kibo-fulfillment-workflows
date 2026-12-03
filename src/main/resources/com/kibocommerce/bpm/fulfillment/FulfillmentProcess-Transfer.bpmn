@@ -7,6 +7,7 @@
   <bpmn2:itemDefinition id="_initiatorItem" structureRef="String"/>
   <bpmn2:itemDefinition id="_pickableItem" structureRef="Boolean"/>
   <bpmn2:itemDefinition id="_createTransferItem" structureRef="Boolean"/>
+  <bpmn2:itemDefinition id="__F03E5DD9-DB93-4F63-8220-BA5B5CE60065_createTransferOutputXItem" structureRef="Boolean"/>
   <bpmn2:itemDefinition id="__8FB15473-A058-477C-A4B3-BECA8288106A_SkippableInputXItem" structureRef="Object"/>
   <bpmn2:itemDefinition id="__8FB15473-A058-477C-A4B3-BECA8288106A_PriorityInputXItem" structureRef="Object"/>
   <bpmn2:itemDefinition id="__8FB15473-A058-477C-A4B3-BECA8288106A_CommentInputXItem" structureRef="Object"/>
@@ -109,10 +110,10 @@
       </bpmn2:extensionElements>
     </bpmn2:sequenceFlow>
     <bpmn2:sequenceFlow id="_C9B62FF7-21B5-4B13-9C25-06E02915EA5B" sourceRef="_97008EEE-AE16-465C-9B90-1E5452890203" targetRef="_9D0843FB-C013-4B99-A586-DE0E80B102A4"/>
-    <bpmn2:sequenceFlow id="_9E35A2C3-6948-47E2-AA96-7474D992DFD1" name="wait_for_incoming_trasfer" sourceRef="_2F928A11-076C-47C9-9555-3E464003E015" targetRef="_DCB70E0C-B0A7-48F8-95EB-DDBC172B0247">
+    <bpmn2:sequenceFlow id="_9E35A2C3-6948-47E2-AA96-7474D992DFD1" name="wait_for_incoming_transfer" sourceRef="_2F928A11-076C-47C9-9555-3E464003E015" targetRef="_DCB70E0C-B0A7-48F8-95EB-DDBC172B0247">
       <bpmn2:extensionElements>
         <drools:metaData name="elementname">
-          <drools:metaValue><![CDATA[wait_for_incoming_trasfer]]></drools:metaValue>
+          <drools:metaValue><![CDATA[wait_for_incoming_transfer]]></drools:metaValue>
         </drools:metaData>
       </bpmn2:extensionElements>
     </bpmn2:sequenceFlow>
@@ -293,7 +294,7 @@
           <drools:metaValue><![CDATA[no]]></drools:metaValue>
         </drools:metaData>
       </bpmn2:extensionElements>
-      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression" id="_VqAU6O7hEfGiJ6NCM1mSDg" language="http://www.java.com/java"><![CDATA[return !"IN_STOCK".equals(stockLevel) && !Boolean.TRUE.equals(createTransfer);]]></bpmn2:conditionExpression>
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression" id="_VqAU6O7hEfGiJ6NCM1mSDg" language="http://www.java.com/java"><![CDATA[return "IN_STOCK".equals(stockLevel) || !Boolean.TRUE.equals(createTransfer);]]></bpmn2:conditionExpression>
     </bpmn2:sequenceFlow>
     <bpmn2:sequenceFlow id="_320BE8B7-E30A-44C4-89CC-F3D5862F1611" name="PARTIAL_STOCK" sourceRef="_053768FB-36A5-4399-BFDC-BB8C99A78F0C" targetRef="_9B6F7A8F-CCFB-46EC-BE9D-1D1AE4B484A4">
       <bpmn2:extensionElements>
@@ -457,6 +458,7 @@ kcontext.setVariable("pickable",false);
         <bpmn2:dataInput id="_F03E5DD9-DB93-4F63-8220-BA5B5CE60065_SkippableInputX" drools:dtype="Object" itemSubjectRef="__F03E5DD9-DB93-4F63-8220-BA5B5CE60065_SkippableInputXItem" name="Skippable"/>
         <bpmn2:dataInput id="_F03E5DD9-DB93-4F63-8220-BA5B5CE60065_PriorityInputX" drools:dtype="Object" itemSubjectRef="__F03E5DD9-DB93-4F63-8220-BA5B5CE60065_PriorityInputXItem" name="Priority"/>
         <bpmn2:dataOutput id="_F03E5DD9-DB93-4F63-8220-BA5B5CE60065_stockLevelOutputX" drools:dtype="String" itemSubjectRef="__F03E5DD9-DB93-4F63-8220-BA5B5CE60065_stockLevelOutputXItem" name="stockLevel"/>
+        <bpmn2:dataOutput id="_F03E5DD9-DB93-4F63-8220-BA5B5CE60065_createTransferOutputX" drools:dtype="Boolean" itemSubjectRef="__F03E5DD9-DB93-4F63-8220-BA5B5CE60065_createTransferOutputXItem" name="createTransfer"/>
         <bpmn2:inputSet id="_VqA8A-7hEfGiJ6NCM1mSDg">
           <bpmn2:dataInputRefs>_F03E5DD9-DB93-4F63-8220-BA5B5CE60065_TaskNameInputX</bpmn2:dataInputRefs>
           <bpmn2:dataInputRefs>_F03E5DD9-DB93-4F63-8220-BA5B5CE60065_SkippableInputX</bpmn2:dataInputRefs>
@@ -464,6 +466,7 @@ kcontext.setVariable("pickable",false);
         </bpmn2:inputSet>
         <bpmn2:outputSet id="_VqA8BO7hEfGiJ6NCM1mSDg">
           <bpmn2:dataOutputRefs>_F03E5DD9-DB93-4F63-8220-BA5B5CE60065_stockLevelOutputX</bpmn2:dataOutputRefs>
+          <bpmn2:dataOutputRefs>_F03E5DD9-DB93-4F63-8220-BA5B5CE60065_createTransferOutputX</bpmn2:dataOutputRefs>
         </bpmn2:outputSet>
       </bpmn2:ioSpecification>
       <bpmn2:dataInputAssociation id="_VqA8Be7hEfGiJ6NCM1mSDg">
@@ -490,6 +493,10 @@ kcontext.setVariable("pickable",false);
       <bpmn2:dataOutputAssociation id="_VqA8Ee7hEfGiJ6NCM1mSDg">
         <bpmn2:sourceRef>_F03E5DD9-DB93-4F63-8220-BA5B5CE60065_stockLevelOutputX</bpmn2:sourceRef>
         <bpmn2:targetRef>stockLevel</bpmn2:targetRef>
+      </bpmn2:dataOutputAssociation>
+      <bpmn2:dataOutputAssociation id="_FFMT5685_createTransferOutputAssoc">
+        <bpmn2:sourceRef>_F03E5DD9-DB93-4F63-8220-BA5B5CE60065_createTransferOutputX</bpmn2:sourceRef>
+        <bpmn2:targetRef>createTransfer</bpmn2:targetRef>
       </bpmn2:dataOutputAssociation>
       <bpmn2:potentialOwner id="_2aef4721-6c48-4e44-8eab-fae69e6ed6c4">
         <bpmn2:resourceAssignmentExpression id="_VqA8Eu7hEfGiJ6NCM1mSDg">
@@ -768,7 +775,7 @@ kcontext.setVariable("currentState","PRINTED_PACKING_SLIP");
       <bpmn2:dataInputAssociation id="_VqA8RO7hEfGiJ6NCM1mSDg">
         <bpmn2:targetRef>_8FB15473-A058-477C-A4B3-BECA8288106A_SkippableInputX</bpmn2:targetRef>
         <bpmn2:assignment id="_VqA8Re7hEfGiJ6NCM1mSDg">
-          <bpmn2:from xsi:type="bpmn2:tFormalExpression" id="_VqA8Ru7hEfGiJ6NCM1mSDg"><![CDATA[false]]></bpmn2:from>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression" id="_VqA8Ru7hEfGiJ6NCM1mSDg"><![CDATA[true]]></bpmn2:from>
           <bpmn2:to xsi:type="bpmn2:tFormalExpression" id="_VqA8R-7hEfGiJ6NCM1mSDg">_8FB15473-A058-477C-A4B3-BECA8288106A_SkippableInputX</bpmn2:to>
         </bpmn2:assignment>
       </bpmn2:dataInputAssociation>
@@ -819,7 +826,7 @@ kcontext.setVariable("currentState","PRINTED_PACKING_SLIP");
       <bpmn2:outgoing>_62AF240A-AEAB-49D4-966A-C39BF354AABA</bpmn2:outgoing>
       <bpmn2:outgoing>_884E85DC-AF0F-4434-80F1-2E5B592F7428</bpmn2:outgoing>
     </bpmn2:parallelGateway>
-    <bpmn2:exclusiveGateway id="_9B6F7A8F-CCFB-46EC-BE9D-1D1AE4B484A4" drools:dg="_6F7C769B-650C-4B17-B0E0-3E96DF0D77C1" name="Transfer Required?" gatewayDirection="Diverging">
+    <bpmn2:exclusiveGateway id="_9B6F7A8F-CCFB-46EC-BE9D-1D1AE4B484A4" drools:dg="_E63F042B-DFC3-441B-B6D8-52816F31221F" name="Transfer Required?" gatewayDirection="Diverging" default="_E63F042B-DFC3-441B-B6D8-52816F31221F">
       <bpmn2:extensionElements>
         <drools:metaData name="elementname">
           <drools:metaValue><![CDATA[Transfer Required?]]></drools:metaValue>
