@@ -234,6 +234,29 @@ class Fulfillment_Transfer_Process_Test : JbpmJUnitBaseTestCase(true, false) {
     }
 
     @Test
+    fun waitForIncomingTransfer_signalIgnoredAfterValidateItems() {
+        val wpi = createProcess()
+
+        validateStock(wpi, "IN_STOCK", null)
+        wpi.signalEvent("wait_for_incoming_transfer", null)
+
+        assertNodeActive(wpi.id, kieSession, "Print Packing Slip")
+        assertCurrentState(wpi, "INVENTORY_AVAILABLE")
+    }
+
+    @Test
+    fun waitForIncomingTransfer_signalIgnoredAtPrepareForShipment() {
+        val wpi = createProcess()
+
+        validateStock(wpi, "IN_STOCK", null)
+        printPackingSlip(wpi, null)
+        wpi.signalEvent("wait_for_incoming_transfer", null)
+
+        assertNodeActive(wpi.id, kieSession, "Prepare for Shipment")
+        assertCurrentState(wpi, "PREPARE_FOR_SHIPMENT")
+    }
+
+    @Test
     fun cancel_whileWaitingForIncomingTransfer() {
         val wpi = createProcess()
 
