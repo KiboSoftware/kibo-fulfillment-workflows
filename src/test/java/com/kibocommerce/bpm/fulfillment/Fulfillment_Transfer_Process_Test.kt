@@ -177,6 +177,107 @@ class Fulfillment_Transfer_Process_Test : JbpmJUnitBaseTestCase(true, false) {
         assertCurrentState(wpi, "CUSTOMER_CARE")
     }
 
+    @Test
+    fun validateStock_partialStock_createTransfer() {
+        val wpi = createProcess()
+
+        validateStock(wpi, "PARTIAL_STOCK", true)
+
+        assertNodeActive(wpi.id, kieSession, "Wait for Incoming Transfer")
+        assertCurrentState(wpi, "WAITING_FOR_INCOMING_TRANSFER")
+    }
+
+    @Test
+    fun validateStock_partialStock_createTransferFalse_splitShipment() {
+        val wpi = createProcess()
+
+        validateStock(wpi, "PARTIAL_STOCK", false)
+
+        assertNodeTriggered(wpi.id, "Split Shipment")
+        assertNodeActive(wpi.id, kieSession, "Print Packing Slip")
+        assertCurrentState(wpi, "PARTIAL_INVENTORY_NOPE")
+    }
+
+    @Test
+    fun validateStock_inStock_createTransferIgnored() {
+        val wpi = createProcess()
+
+        validateStock(wpi, "IN_STOCK", true)
+
+        assertNodeActive(wpi.id, kieSession, "Print Packing Slip")
+        assertCurrentState(wpi, "INVENTORY_AVAILABLE")
+    }
+
+    @Test
+    fun waitForIncomingTransfer_complete_continuesToPrintPackingSlip() {
+        val wpi = createProcess()
+
+        validateStock(wpi, "PARTIAL_STOCK", true)
+        val tasks = taskService!!.getTasksByStatusByProcessInstanceId(wpi.id, listOf(Status.Reserved), "en-UK")
+        assertEquals(1, tasks.size)
+        assertEquals("Wait for Incoming Transfer", tasks[0].name)
+        taskService!!.start(tasks[0].id, "john")
+        taskService!!.complete(tasks[0].id, "john", null)
+
+        assertNodeActive(wpi.id, kieSession, "Print Packing Slip")
+        assertCurrentState(wpi, "ALL_INCOMING_TRANSFERS_RECEIVED")
+    }
+
+    @Test
+    fun waitForIncomingTransfer_signalFromValidateItems() {
+        val wpi = createProcess()
+
+        wpi.signalEvent("wait_for_incoming_transfer", null)
+
+        assertNodeActive(wpi.id, kieSession, "Wait for Incoming Transfer")
+        assertCurrentState(wpi, "WAITING_FOR_INCOMING_TRANSFER")
+    }
+
+    @Test
+    fun waitForIncomingTransfer_signalIgnoredAfterValidateItems() {
+        val wpi = createProcess()
+
+        validateStock(wpi, "IN_STOCK", null)
+        wpi.signalEvent("wait_for_incoming_transfer", null)
+
+        assertNodeActive(wpi.id, kieSession, "Print Packing Slip")
+        assertCurrentState(wpi, "INVENTORY_AVAILABLE")
+    }
+
+    @Test
+    fun waitForIncomingTransfer_signalIgnoredAtPrepareForShipment() {
+        val wpi = createProcess()
+
+        validateStock(wpi, "IN_STOCK", null)
+        printPackingSlip(wpi, null)
+        wpi.signalEvent("wait_for_incoming_transfer", null)
+
+        assertNodeActive(wpi.id, kieSession, "Prepare for Shipment")
+        assertCurrentState(wpi, "PREPARE_FOR_SHIPMENT")
+    }
+
+    @Test
+    fun cancel_whileWaitingForIncomingTransfer() {
+        val wpi = createProcess()
+
+        validateStock(wpi, "PARTIAL_STOCK", true)
+        wpi.signalEvent("canceled", null)
+
+        assertProcessInstanceNotActive(wpi.id, kieSession)
+        assertCurrentState(wpi, "CANCELED")
+    }
+
+    @Test
+    fun customerCare_whileWaitingForIncomingTransfer() {
+        val wpi = createProcess()
+
+        validateStock(wpi, "PARTIAL_STOCK", true)
+        wpi.signalEvent("customer_care", null)
+
+        assertProcessInstanceNotActive(wpi.id, kieSession)
+        assertCurrentState(wpi, "CUSTOMER_CARE")
+    }
+
     private fun createProcess(): WorkflowProcessInstance {
         val processParam = mapOf("initiator" to "john")
         val processInstance = kieSession!!.startProcess("fulfillment.FulfillmentProcess-Transfer", processParam)
