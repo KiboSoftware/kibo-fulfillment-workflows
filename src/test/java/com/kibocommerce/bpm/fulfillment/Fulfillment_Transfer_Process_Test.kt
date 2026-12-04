@@ -220,7 +220,7 @@ class Fulfillment_Transfer_Process_Test : JbpmJUnitBaseTestCase(true, false) {
         taskService!!.complete(tasks[0].id, "john", null)
 
         assertNodeActive(wpi.id, kieSession, "Print Packing Slip")
-        assertCurrentState(wpi, "ALL_TRANSFERS_RECEIVED")
+        assertCurrentState(wpi, "ALL_INCOMING_TRANSFERS_RECEIVED")
     }
 
     @Test

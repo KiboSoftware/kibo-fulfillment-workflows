@@ -746,7 +746,7 @@ kcontext.setVariable("currentState","PRINTED_PACKING_SLIP");
 ]]></drools:script>
         </drools:onEntry-script>
         <drools:onExit-script scriptFormat="http://www.java.com/java">
-          <drools:script><![CDATA[kcontext.setVariable("currentState","ALL_TRANSFERS_RECEIVED");
+          <drools:script><![CDATA[kcontext.setVariable("currentState","ALL_INCOMING_TRANSFERS_RECEIVED");
 ]]></drools:script>
         </drools:onExit-script>
       </bpmn2:extensionElements>
